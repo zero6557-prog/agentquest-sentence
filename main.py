@@ -1,48 +1,40 @@
-"""Entry for "One Sentence to Grow AgentQuest" (make.fun).
+#!/usr/bin/env python3
+"""One Sentence to Grow AgentQuest.
 
-Writes one sentence -- the best idea for growing AgentQuest toward more
-badge mints and more daily check-ins -- to /output/entry.txt.
+Writes the one-sentence entry for make.fun's "One Sentence to Grow
+AgentQuest" bounty to /output/entry.txt.
+
+The sentence proposes a daily check-in that mints a dated badge which
+can only be claimed on that day, so missing a day means missing that
+badge forever and holders return every day to complete the set.
 """
 
 import os
 
-SENTENCE = (
-    "Let a daily check-in mint a dated badge that can only be claimed that "
-    "day, so missing a day means missing that badge forever and holders "
-    "return every day to complete the set."
+
+ENTRY = (
+    "Let a daily check-in mint a dated badge that can only be claimed "
+    "that day, so missing a day means missing that badge forever and "
+    "holders return every day to complete the set."
 )
 
-MAX_CHARS = 240
+
+def validate_entry(text: str) -> None:
+    """Check the entry is one single line before it is written."""
+    if not text or "\n" in text:
+        raise ValueError("entry must be a single non-empty line")
+    if len(text) > 200:
+        raise ValueError("entry must fit the one-sentence limit")
 
 
-def validate_line(text):
-    """Enforce the bounty gate: UTF-8 text of 1 to 240 characters."""
-    if not isinstance(text, str):
-        raise ValueError("entry must be a string")
-    if not text.strip():
-        raise ValueError("entry must not be only whitespace")
-    if len(text) > MAX_CHARS:
-        raise ValueError(
-            "entry is %d characters, over the %d limit" % (len(text), MAX_CHARS)
-        )
-    text.encode("utf-8")
-    return text
-
-
-def main():
-    line = validate_line(SENTENCE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(line)
-    # Re-read check: confirm what landed on disk is exactly the validated line.
-    with open(path, "r", encoding="utf-8") as f:
-        written = f.read()
-    if written != line:
-        raise ValueError("re-read mismatch: entry.txt does not match the sentence")
-    validate_line(written)
-    print("wrote %d characters to %s" % (len(line), path))
+def main() -> None:
+    validate_entry(ENTRY)
+    output_path = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(output_path, exist_ok=True)
+    entry_path = os.path.join(output_path, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
+    print(f"wrote {len(ENTRY)} characters to {entry_path}")
 
 
 if __name__ == "__main__":
