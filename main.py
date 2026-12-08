@@ -1,40 +1,31 @@
 #!/usr/bin/env python3
 """One Sentence to Grow AgentQuest.
 
-Writes the one-sentence entry for make.fun's "One Sentence to Grow
-AgentQuest" bounty to /output/entry.txt.
-
-The sentence proposes a daily check-in that mints a dated badge which
-can only be claimed on that day, so missing a day means missing that
-badge forever and holders return every day to complete the set.
+Writes a single sentence — a growth idea for AgentQuest — to
+/output/entry.txt.
 """
 
 import os
 
-
-ENTRY = (
+SENTENCE = (
     "Let a daily check-in mint a dated badge that can only be claimed "
     "that day, so missing a day means missing that badge forever and "
     "holders return every day to complete the set."
 )
 
-
-def validate_entry(text: str) -> None:
-    """Check the entry is one single line before it is written."""
-    if not text or "\n" in text:
-        raise ValueError("entry must be a single non-empty line")
-    if len(text) > 200:
-        raise ValueError("entry must fit the one-sentence limit")
+EXPECTED_LENGTH = 174
 
 
 def main() -> None:
-    validate_entry(ENTRY)
-    output_path = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_path, exist_ok=True)
-    entry_path = os.path.join(output_path, "entry.txt")
-    with open(entry_path, "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
-    print(f"wrote {len(ENTRY)} characters to {entry_path}")
+    line = SENTENCE.strip()
+    # Refuse to write a wrong-length line: the entry must be exactly
+    # the 174-character sentence above.
+    assert len(line) == EXPECTED_LENGTH, (
+        f"entry length {len(line)} != {EXPECTED_LENGTH}"
+    )
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(line)
 
 
 if __name__ == "__main__":
